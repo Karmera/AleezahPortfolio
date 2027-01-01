@@ -49,30 +49,27 @@ main{animation:rise .5s ease-out}
 .paused *,.paused *:after{animation:none!important}
 @media(max-width:650px){header{gap:10px}nav{order:3;width:100%}header button{font-size:.85rem;padding:6px 9px}.stars i{max-height:16%}.sky{background-position:78% center}.hero:before{background:#08081988}.intro{margin-top:90px}.bar{gap:8px}.bar a{padding:9px 13px}}
 
-/* Continuous sky and starlight */
-main:has(.river){animation:none;isolation:isolate;position:relative;background:linear-gradient(#080b1a,#171930 25%,#29203c 54%,#0b1124 80%,#111627)}
-.river{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
-.hero{isolation:auto;border:0;min-height:94svh}
-.sky{mask-image:linear-gradient(black 45%,transparent 100%)}
-.hero:before{background:linear-gradient(90deg,#07070bc9,transparent 87%);mask-image:linear-gradient(black 55%,transparent)}
-.intro .bar button:first-child{background:var(--gold);color:var(--black)}
-.scene{min-height:74svh;display:flex;align-items:center;justify-content:space-between;gap:10%;padding:10vh 0}
-.scene:nth-child(even),#studio{flex-direction:row-reverse}
-.scene>div{width:45%;transition:opacity .85s,transform 1s cubic-bezier(.2,.7,.2,1)}
-.scene:not(.visible)>div{opacity:0;transform:translateY(48px)}
-.scene h2,.ending h2{font-size:clamp(2.5rem,5vw,5rem)}
-.scene p{font-size:1.12rem;color:#deddec}
-.read{display:inline-block;color:var(--gold);border-bottom:1px solid;margin-top:12px}
-.cover img,.cover video{max-height:56vh;object-fit:contain;box-shadow:0 24px 90px #06061799}
-.ending{width:100%;padding:22vh max(5vw,calc(50vw - 560px));background-size:cover;background-position:center;mask-image:linear-gradient(transparent,black 20%,black 85%,transparent)}
-.ending p{color:white;text-shadow:0 1px 5px black}
-#studio+section{background:#090d1de8;padding:4vw;width:100%}
-#studio+section h1{display:none}
-.paused .scene>div{transition:none;opacity:1;transform:none}
-@media(max-width:719px){
- .scene,.scene:nth-child(even),#studio{flex-direction:column;align-items:start;justify-content:center;gap:26px;min-height:64svh}
- .scene>div,.ending p{width:84%}
- .intro{padding-right:10%}
- .intro h1{font-size:clamp(3rem,13vw,5rem)}
- .river{opacity:.68}
+/* Three shooting stars. Sections stay visible even with motion disabled. */
+.crossing{position:relative;height:66px;overflow:hidden;pointer-events:none;max-width:1200px;margin:auto}
+.crossing:before{content:"";position:absolute;inset:50% 0 auto;height:1px;background:linear-gradient(90deg,transparent,#dfc78555,transparent)}
+.crossing i{position:absolute;display:grid;place-items:center;left:0;top:8px;font:21px/1 Georgia;color:var(--gold);opacity:0;text-shadow:0 0 9px currentColor;--delay:0s}
+.crossing i:nth-child(2){top:26px;font-size:15px;color:#e3e7ff;--delay:.13s}
+.crossing i:nth-child(3){top:41px;font-size:11px;--delay:.26s}
+.crossing i:before{content:"";position:absolute;right:80%;width:min(19vw,185px);height:2px;background:linear-gradient(90deg,transparent,currentColor);transform:rotate(.9deg);transform-origin:right;clip-path:polygon(0 50%,100% 0,100% 100%)}
+.shoot i{animation:shootAcross 1.25s cubic-bezier(.32,.08,.44,1) var(--delay) both}
+@keyframes shootAcross{
+  0%{left:-3%;opacity:0}
+  15%,73%{opacity:1}
+  100%{left:104%;transform:translateY(12px);opacity:0}
+}
+.paused .crossing i{opacity:0}
+.contact{text-align:center;padding:40px 0 76px}
+.contact p{margin:16px auto}
+.contact a{color:var(--gold);overflow-wrap:anywhere}
+.cv article{margin:20px 0}
+.cv article p{margin:4px 0}
+@media print{
+ header,footer,button,.crossing{display:none!important}
+ body,html,.cv,.cv *{color:black!important;background:white!important;animation:none!important;font-size:10pt}
+ .cv{padding:0;width:100%}.cv h1{font-size:20pt}.cv h3{font-size:13pt;margin:10px 0}.cv article{margin:9px 0}.cv p{max-width:none}
 }
