@@ -48,3 +48,31 @@ main{animation:rise .5s ease-out}
 @keyframes glimmer{from{opacity:.2}to{opacity:1}}
 .paused *,.paused *:after{animation:none!important}
 @media(max-width:650px){header{gap:10px}nav{order:3;width:100%}header button{font-size:.85rem;padding:6px 9px}.stars i{max-height:16%}.sky{background-position:78% center}.hero:before{background:#08081988}.intro{margin-top:90px}.bar{gap:8px}.bar a{padding:9px 13px}}
+
+/* Continuous sky and starlight */
+main:has(.river){animation:none;isolation:isolate;position:relative;background:linear-gradient(#080b1a,#171930 25%,#29203c 54%,#0b1124 80%,#111627)}
+.river{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.hero{isolation:auto;border:0;min-height:94svh}
+.sky{mask-image:linear-gradient(black 45%,transparent 100%)}
+.hero:before{background:linear-gradient(90deg,#07070bc9,transparent 87%);mask-image:linear-gradient(black 55%,transparent)}
+.intro .bar button:first-child{background:var(--gold);color:var(--black)}
+.scene{min-height:74svh;display:flex;align-items:center;justify-content:space-between;gap:10%;padding:10vh 0}
+.scene:nth-child(even),#studio{flex-direction:row-reverse}
+.scene>div{width:45%;transition:opacity .85s,transform 1s cubic-bezier(.2,.7,.2,1)}
+.scene:not(.visible)>div{opacity:0;transform:translateY(48px)}
+.scene h2,.ending h2{font-size:clamp(2.5rem,5vw,5rem)}
+.scene p{font-size:1.12rem;color:#deddec}
+.read{display:inline-block;color:var(--gold);border-bottom:1px solid;margin-top:12px}
+.cover img,.cover video{max-height:56vh;object-fit:contain;box-shadow:0 24px 90px #06061799}
+.ending{width:100%;padding:22vh max(5vw,calc(50vw - 560px));background-size:cover;background-position:center;mask-image:linear-gradient(transparent,black 20%,black 85%,transparent)}
+.ending p{color:white;text-shadow:0 1px 5px black}
+#studio+section{background:#090d1de8;padding:4vw;width:100%}
+#studio+section h1{display:none}
+.paused .scene>div{transition:none;opacity:1;transform:none}
+@media(max-width:719px){
+ .scene,.scene:nth-child(even),#studio{flex-direction:column;align-items:start;justify-content:center;gap:26px;min-height:64svh}
+ .scene>div,.ending p{width:84%}
+ .intro{padding-right:10%}
+ .intro h1{font-size:clamp(3rem,13vw,5rem)}
+ .river{opacity:.68}
+}
