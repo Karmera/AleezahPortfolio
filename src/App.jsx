@@ -1,3 +1,4 @@
+import {experience,introduction} from "./pages/experience"
 import React,{useEffect,useState} from "react"
 import {createRoot} from "react-dom/client"
 import {HashRouter,Routes,Route,Link,useLocation,useParams} from "react-router-dom"
@@ -22,17 +23,71 @@ function Detail(){
     <small>{p.tools.join(" · ")}</small>{p.result&&<p>{p.result}</p>}
     <Masonry items={p.images}/>{p.link&&<a href={p.link}>Visit project</a>}</section>
 }
+function Reveal({children, className=""}){
+  const ref=React.useRef(null)
+  React.useLayoutEffect(()=>{
+    const node=ref.current
+    if(!window.IntersectionObserver || node.getBoundingClientRect().bottom<0)return
+    node.classList.add("waiting")
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting){
+        node.classList.remove("waiting")
+        observer.disconnect()
+      }
+    },{rootMargin:"0px 0px -5% 0px"})
+    observer.observe(node)
+    return ()=>observer.disconnect()
+  },[])
+  return <div className={"reveal "+className} ref={ref}>{children}</div>
+}
+
 function ShootingStars(){
   const ref=React.useRef(null)
   useEffect(()=>{
     if(!window.IntersectionObserver)return
+    const node=ref.current
     const observer=new IntersectionObserver(([entry])=>{
-      entry.target.classList.toggle("shoot",entry.isIntersecting)
-    },{rootMargin:"0px 0px -6% 0px"})
-    observer.observe(ref.current)
+      if(entry.isIntersecting && !node.closest(".paused")){
+        node.querySelectorAll("animate,animateMotion").forEach(anim=>anim.beginElement?.())
+      }
+    },{threshold:.32})
+    observer.observe(node)
     return ()=>observer.disconnect()
   },[])
-  return <div className="crossing" ref={ref} aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></div>
+  return <div ref={ref} className="crossing" aria-hidden="true">
+    <svg viewBox="0 0 1000 150" width="100%" height="100%" preserveAspectRatio="none">
+      {["M-10 104 Q430 -62 1010 99","M-10 124 Q450 -28 1010 111","M-10 139 Q520 7 1010 134"].map((path,i)=>{
+        const duration=1.12+i*.16+"s"
+        const timing={begin:"indefinite",dur:duration,fill:"remove"}
+        return <g key={path} fill={i===1?"#d2daff":"#f5d490"} opacity="0">
+          <animate {...timing} attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.78;1"/>
+          {[.2,.12,.06].map((length,j)=><path key={j} d={path} fill="none" stroke={i===1?"#cbd6ff":"#ffe2a6"} strokeWidth={1+j*.6} opacity={.28+j*.19} pathLength="1" strokeDasharray={length+" 2"}>
+            <animate {...timing} attributeName="stroke-dashoffset" from={length} to={length-1}/>
+          </path>)}
+          <g><animateMotion {...timing} path={path} calcMode="paced"/>
+            <path transform={"scale("+(1-i*.16)+")"} d="M0 -11 Q1 -1 10 0 Q1 1 0 11 Q-1 1 -10 0 Q-1 -1 0 -11"/>
+          </g>
+        </g>
+      })}
+    </svg>
+  </div>
+}
+
+function Experience(){
+  return <section className="experience">
+    <Reveal><h2>Experience</h2></Reveal>
+    {experience.map((item,i)=>{
+      const project=projects.find(p=>p.id===item.id)
+      const src=item.image||project?.cover
+      return <Reveal key={item.id} className={"position "+(i%2?"reverse":"")}>
+        <div className="visual">{src?<Media item={{src,title:item.organization,alt:item.alt||item.subject}}/>:
+          <div className="empty"><span aria-hidden="true">✧</span>{item.subject}</div>}</div>
+        <article><small>{item.dates}</small><h3>{item.organization}</h3><strong>{item.role}</strong>
+          <p>{item.text}</p>{project&&<Link to={"/projects/"+item.id}>View project</Link>}
+        </article>
+      </Reveal>
+    })}
+  </section>
 }
 function Resume(){
   return <section className="cv"><h1>{profile.name}</h1><a href={"mailto:"+profile.email}>{profile.email}</a>
@@ -50,20 +105,20 @@ function Home(){
     <div className="stars" aria-hidden="true">{[7,19,34,51,67,79,92].map((x,i)=>
       <i key={x} style={{left:x+"%",height:[24,12,18,9,21,32,16][i]+"%",animationDelay:-i*1.4+"s"}}>✦</i>)}</div>
     <div className="intro"><h1>Hi, I’m <em>{profile.name.split(" ")[0]}.</em></h1>
-    <p>{profile.intro}</p><div className="bar"><Link to="/projects">Explore projects</Link><Link to="/art">Art portfolio</Link></div></div>
-  </div><ShootingStars/><section><h2>About me</h2>
-    <p>I’m studying General Engineering at NYU, specializing in Robotics and Artificial Intelligence. I expect to graduate in July 2028.</p>
-    <p>My tools include Python, C++, MATLAB, Unity, Unreal Engine, Maya, Blender and SOLIDWORKS. I earned my SOLIDWORKS Design Associate certification in December 2026.</p>
+    <p>{introduction}</p><div className="bar"><Link to="/projects">Explore projects</Link><Link to="/art">Art portfolio</Link></div></div>
+  </div><ShootingStars/><Reveal><section><h2>About me</h2>
+    <p>I’m pursuing a B.S. in General Engineering at NYU and expect to graduate in July 2028. I’m particularly interested in how robots use sensor data to make decisions, from tracking a drone’s battery level to adjusting growing conditions for crops.</p>
+    <p>I also design characters and animate scenes for an independent game about social anxiety. I use Unity and Unreal Engine for game development, and I earned my SOLIDWORKS Design Associate certification in December 2026.</p>
     <div className="bar">{profile.resume?<a href={asset(profile.resume)}>View résumé</a>:<Link to="/resume">View résumé</Link>}</div></section>
-    <ShootingStars/><Projects/>
-    <ShootingStars/><section><h2>Art highlights</h2>
+    </Reveal><ShootingStars/><Experience/><ShootingStars/><Reveal><Projects/></Reveal>
+    <ShootingStars/><Reveal><section><h2>Art highlights</h2>
       {highlights.length ? <Masonry items={highlights}/> : <p>My sketchbook, character designs, 2D animation, 3D models and animation.</p>}
       <div className="bar"><Link to="/art">Explore the gallery</Link></div>
     </section>
-    <ShootingStars/><section className="contact"><h2>Contact me</h2>
+    </Reveal><ShootingStars/><Reveal><section className="contact"><h2>Contact me</h2>
       <p>Have a project in mind or an internship opportunity to share?</p>
       <a href={"mailto:"+profile.email}>{profile.email}</a>
-    </section></>
+    </section></Reveal></>
 }
 function App(){
   const {pathname}=useLocation()
